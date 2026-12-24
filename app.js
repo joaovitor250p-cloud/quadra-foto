@@ -2,6 +2,7 @@ import { criarZip } from './zip.js';
 
 const $ = id => document.getElementById(id);
 const itens = [];
+const juntas = matchMedia('(pointer:coarse)').matches ? 1 : 2; // celular tem menos memória
 let proximoId = 1, versao = 0, ativos = 0, ocupado = false;
 
 /* ---------- a imagem ---------- */
@@ -22,6 +23,20 @@ function desfocar(x, n, r) {
   for (let v = 0; v < 3; v++) { passar(d, t, 4, n * 4); passar(t, d, n * 4, 4); }
   x.putImageData(im, 0, 0);
 }
+// Reforça os detalhes antes de ampliar, para a foto pequena não ficar com cara de borrada.
+function nitidez(img, w, h, forca) {
+  const c = tela(w, h), x = pincel(c);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+  const im = x.getImageData(0, 0, w, h), d = im.data, o = new Uint8ClampedArray(d), L = w * 4;
+  for (let y = 1; y < h - 1; y++) for (let i = y * L + 4, f = i + L - 8; i < f; i += 4) {
+    // Só no brilho, para não criar mancha colorida.
+    const luz = p => o[p] * .299 + o[p + 1] * .587 + o[p + 2] * .114;
+    const v = forca * (luz(i) - (luz(i - 4) + luz(i + 4) + luz(i - L) + luz(i + L)) / 4);
+    d[i] += v; d[i + 1] += v; d[i + 2] += v;
+  }
+  x.putImageData(im, 0, 0);
+  return c;
+}
 async function abrir(arquivo) {
   try { return await createImageBitmap(arquivo, { imageOrientation: 'from-image' }); } catch {}
   const url = URL.createObjectURL(arquivo);
@@ -31,7 +46,7 @@ const paraJpeg = (c, q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(
 
 async function fazer(arquivo, tamanho) {
   const img = await abrir(arquivo), w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-  const lado = tamanho === 'auto' ? Math.min(3000, Math.max(1600, w, h)) : +tamanho;
+  const lado = +tamanho;
   const c = tela(lado, lado), x = pincel(c);
   x.fillStyle = '#fff'; x.fillRect(0, 0, lado, lado);
   if (w !== h) {
@@ -42,11 +57,12 @@ async function fazer(arquivo, tamanho) {
     x.drawImage(m, 0, 0, lado, lado);
   }
   const e = lado / Math.max(w, h), lw = Math.round(w * e), lh = Math.round(h * e);
-  x.drawImage(img, Math.round((lado - lw) / 2), Math.round((lado - lh) / 2), lw, lh);
-  img.close?.();
+  const fonte = e > 1.1 ? nitidez(img, w, h, .7) : img;
+  x.drawImage(fonte, Math.round((lado - lw) / 2), Math.round((lado - lh) / 2), lw, lh);
+  img.close?.(); if (fonte !== img) fonte.width = 0;
   const mini = tela(480, 480);
   pincel(mini).drawImage(c, 0, 0, 480, 480);
-  const pronto = { blob: await paraJpeg(c, .95), mini: await paraJpeg(mini, .85), lado };
+  const pronto = { blob: await paraJpeg(c, .98), mini: await paraJpeg(mini, .85), lado };
   c.width = mini.width = 0; // devolve a memória logo
   return pronto;
 }
@@ -69,7 +85,7 @@ function adicionar(lista) {
   $('resultado').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }
 function andar() {
-  while (ativos < 2) {
+  while (ativos < juntas) {
     const item = itens.find(i => i.estado === 'fila');
     if (!item) return;
     item.estado = 'fazendo'; ativos++;
