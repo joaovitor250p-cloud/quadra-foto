@@ -6,6 +6,7 @@
 <title>Quadra Foto</title>
 <meta name="description" content="Suba várias fotos de uma vez e receba todas quadradas, inteiras, com o fundo desfocado. Grátis e direto no aparelho.">
 <meta name="theme-color" content="#1746c7">
+<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.convite=e})</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -91,7 +92,7 @@
 <footer class="band">Quadra Foto. Grátis, sem cadastro e sem marca-d'água.</footer>
 
 <dialog id="ver"><button id="fechar" type="button">Fechar</button><img id="grande" alt=""></dialog>
-<dialog id="ajudaIos"><h2>Colocar no iPhone</h2><ol><li>Toque no botão Compartilhar do Safari.</li><li>Escolha "Adicionar à Tela de Início".</li><li>Toque em "Adicionar".</li></ol><button id="jaInstalei" class="forte" type="button">Já coloquei</button> <button id="depois" type="button">Depois</button></dialog>
+<dialog id="ajuda"><h2>Baixar o app</h2><ol id="passos"></ol><button id="jaInstalei" class="forte" type="button">Já coloquei</button> <button id="depois" type="button">Depois</button></dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>

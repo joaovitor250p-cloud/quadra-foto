@@ -1,4 +1,4 @@
-const CACHE = 'quadra-foto-v1';
+const CACHE = 'quadra-foto-v2';
 const BASE = ['./', 'style.css', 'app.js', 'zip.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

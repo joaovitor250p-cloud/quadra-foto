@@ -160,18 +160,36 @@ addEventListener('paste', e => { if (e.clipboardData?.files.length) adicionar(e.
 /* ---------- instalar o app ---------- */
 function ehIos() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 const instalado = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
-const guardado = { ler() { try { return localStorage.getItem('instalado'); } catch {} }, por() { try { localStorage.setItem('instalado', '1'); } catch {} } };
-let convite = null;
-// O Chrome só faz este convite quando o app ainda não está instalado.
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; $('instalar').hidden = instalado(); });
-addEventListener('appinstalled', () => { convite = null; $('instalar').hidden = true; });
-if (ehIos() && !instalado() && !guardado.ler()) $('instalar').hidden = false;
-$('instalar').onclick = async () => {
-  if (!convite) return $('ajudaIos').showModal();
-  const c = convite; convite = null; c.prompt();
-  if ((await c.userChoice).outcome === 'accepted') $('instalar').hidden = true;
+const guardado = {
+  ler() { try { return localStorage.getItem('instalado'); } catch {} },
+  por(v) { try { v ? localStorage.setItem('instalado', '1') : localStorage.removeItem('instalado'); } catch {} },
 };
-$('jaInstalei').onclick = () => { guardado.por(); $('instalar').hidden = true; $('ajudaIos').close(); };
-$('depois').onclick = () => $('ajudaIos').close();
+const mostrarInstalar = () => { $('instalar').hidden = instalado() || !!guardado.ler(); };
+// O Chrome só faz o convite quando o app não está instalado, então o botão pode voltar.
+function receberConvite(e) { e.preventDefault(); window.convite = e; guardado.por(false); mostrarInstalar(); }
+function jaTem() { window.convite = null; guardado.por(true); mostrarInstalar(); $('ajuda').close(); }
+addEventListener('beforeinstallprompt', receberConvite);
+addEventListener('appinstalled', jaTem);
+if (instalado()) guardado.por(true);
+if (window.convite) receberConvite(window.convite); else mostrarInstalar();
+navigator.getInstalledRelatedApps?.().then(l => { if (l.length) jaTem(); }).catch(() => {});
+const PASSOS = {
+  ios: ['Toque no botão Compartilhar do Safari.', 'Escolha "Adicionar à Tela de Início".', 'Toque em "Adicionar".'],
+  android: ['Toque nos três pontinhos do Chrome.', 'Escolha "Instalar app" ou "Adicionar à tela inicial".', 'Confirme em "Instalar".'],
+  pc: ['Abra este site no Chrome ou no Edge.', 'Clique no ícone de instalar, no fim da barra de endereço.', 'Confirme em "Instalar".'],
+};
+$('instalar').onclick = async () => {
+  const c = window.convite;
+  if (c) {
+    window.convite = null; c.prompt();
+    if ((await c.userChoice).outcome === 'accepted') jaTem();
+    return;
+  }
+  const tipo = ehIos() ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'pc';
+  $('passos').replaceChildren(...PASSOS[tipo].map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  $('ajuda').showModal();
+};
+$('jaInstalei').onclick = jaTem;
+$('depois').onclick = () => $('ajuda').close();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
