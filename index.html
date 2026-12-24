@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quadra Foto</title>
+<meta name="description" content="Suba várias fotos de uma vez e receba todas quadradas, inteiras, com o fundo desfocado. Grátis e direto no aparelho.">
+<meta name="theme-color" content="#1746c7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Figtree:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="parede" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb35c"/><stop offset="1" stop-color="#e4572e"/></linearGradient>
+    <linearGradient id="tecido" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3f6df0"/><stop offset="1" stop-color="#1c3aa6"/></linearGradient>
+    <clipPath id="corte"><path id="contorno" d="M108 96 Q150 128 192 96 L226 108 Q252 120 262 152 L278 206 L236 222 L224 190 L228 330 Q150 346 72 330 L76 190 L64 222 L22 206 L38 152 Q48 120 74 108Z"/></clipPath>
+    <symbol id="foto" viewBox="0 0 300 400">
+      <rect width="300" height="400" fill="url(#parede)"/>
+      <path d="M0 250 Q80 190 150 250 T300 230 V400 H0Z" fill="#a93420"/>
+      <path d="M0 250 Q80 190 150 250 T300 230" fill="none" stroke="#fff0b8" stroke-width="6"/>
+      <circle cx="248" cy="62" r="30" fill="#ffe08a"/>
+      <use href="#contorno" transform="translate(10 12)" fill="#5e1a14" opacity=".45"/>
+      <path d="M150 84 V64 q0-12 10-14 q10-4 4-14 q-10-10-20 0 M150 82 L84 112 M150 82 L216 112" fill="none" stroke="#3a1712" stroke-width="5" stroke-linecap="round"/>
+      <use href="#contorno" fill="url(#tecido)"/>
+      <g clip-path="url(#corte)">
+        <path d="M190 90 L290 90 V350 H176 Q206 250 190 90Z" fill="#132a80" opacity=".5"/>
+        <path d="M20 236 L280 176 V206 L20 266Z" fill="#fff"/><path d="M20 276 L280 216 V226 L20 286Z" fill="#dcf53f"/>
+        <path d="M76 190 Q82 150 74 118 M224 190 Q218 150 226 118 M108 340 Q118 300 104 262 M184 340 Q176 306 192 276" fill="none" stroke="#0f226b" stroke-width="3" opacity=".6"/>
+      </g>
+      <path d="M108 96 Q150 128 192 96" fill="none" stroke="#dcf53f" stroke-width="8"/>
+    </symbol>
+    <filter id="desfoque" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="9" edgeMode="duplicate"/></filter>
+  </defs>
+</svg>
+
+<header class="topo band">
+  <a class="marca" href="./"><img src="icons/icon.svg" alt="" width="40" height="40">Quadra Foto</a>
+  <button id="instalar" class="claro" type="button" hidden>Baixar o app</button>
+</header>
+
+<main>
+<section class="hero band">
+  <svg class="linhas" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M700 0 H1200 V640 H700Z" fill="#e4572e"/><circle cx="700" cy="320" r="120" fill="#1746c7"/>
+    <g fill="none" stroke="#fff" stroke-width="6"><path d="M700 0V640"/><circle cx="700" cy="320" r="120"/><path d="M1200 90 H1040 A250 250 0 0 0 1040 550 H1200"/></g>
+  </svg>
+  <div class="texto">
+    <h1>Suba as fotos. Elas saem quadradas.</h1>
+    <p>A peça aparece inteira, sem corte, e as laterais são preenchidas com a própria foto desfocada.</p>
+    <label id="soltar" class="soltar" for="arquivos">
+      <input id="arquivos" type="file" accept="image/*,.heic,.heif" multiple>
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M8 30v8q0 3 3 3h26q3 0 3-3v-8M24 32V8M14 18 24 8l10 10" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>Escolher fotos</b><small>Pode marcar 10, 20 ou mais, ou arrastar para cá</small></span>
+    </label>
+    <p class="nota">As fotos não são enviadas para lugar nenhum. Tudo é feito no seu aparelho.</p>
+  </div>
+  <svg class="quadro" viewBox="0 0 400 400" role="img" aria-label="Exemplo: camiseta esportiva inteira no centro e laterais desfocadas">
+    <svg width="400" height="400" viewBox="0 0 400 400"><use href="#foto" x="0" y="-66.7" width="400" height="533.4" filter="url(#desfoque)"/></svg>
+    <use href="#foto" x="50" y="0" width="300" height="400"/>
+  </svg>
+</section>
+
+<section id="resultado" class="resultado band" hidden aria-label="Suas fotos">
+  <div class="barra">
+    <div class="status"><h2 id="status" role="status"></h2><progress id="progresso" max="1" value="0" aria-label="Progresso"></progress></div>
+    <label class="tam" for="tamanho">Tamanho
+      <select id="tamanho"><option value="auto">Automático</option><option value="1600">1600 × 1600</option><option value="1080">1080 × 1080</option></select>
+    </label>
+    <button id="zip" class="forte" type="button">Baixar todas</button>
+    <button id="soltas" type="button">Baixar soltas</button>
+    <button id="galeria" type="button" hidden>Salvar no celular</button>
+    <button id="limpar" type="button">Limpar</button>
+  </div>
+  <ul id="grade" class="grade"></ul>
+</section>
+
+<section class="exemplos band">
+  <h2>Qualquer foto serve</h2>
+  <div class="tres">
+    <figure><svg viewBox="0 0 400 400" aria-hidden="true"><svg width="400" height="400" viewBox="0 0 400 400"><use href="#foto" y="-66.7" width="400" height="533.4" filter="url(#desfoque)"/></svg><use href="#foto" x="50" width="300" height="400"/></svg><figcaption><b>Em pé</b>O desfoque entra dos lados.</figcaption></figure>
+    <figure><svg viewBox="0 0 400 400" aria-hidden="true"><svg width="400" height="400" viewBox="60 60 280 280"><use href="#foto" x="0" y="-60" width="400" height="533.4" filter="url(#desfoque)"/></svg><svg y="60" width="400" height="280" viewBox="0 95 300 210"><use href="#foto" width="300" height="400"/></svg></svg><figcaption><b>Deitada</b>O desfoque entra em cima e embaixo.</figcaption></figure>
+    <figure><svg viewBox="0 60 300 300" aria-hidden="true"><use href="#foto" width="300" height="400"/></svg><figcaption><b>Já quadrada</b>Fica igual, sem desfoque.</figcaption></figure>
+  </div>
+</section>
+</main>
+<footer class="band">Quadra Foto. Grátis, sem cadastro e sem marca-d'água.</footer>
+
+<dialog id="ver"><button id="fechar" type="button">Fechar</button><img id="grande" alt=""></dialog>
+<dialog id="ajudaIos"><h2>Colocar no iPhone</h2><ol><li>Toque no botão Compartilhar do Safari.</li><li>Escolha "Adicionar à Tela de Início".</li><li>Toque em "Adicionar".</li></ol><button id="jaInstalei" class="forte" type="button">Já coloquei</button> <button id="depois" type="button">Depois</button></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
