@@ -1,5 +1,3 @@
-import { criarZip } from './zip.js';
-
 const $ = id => document.getElementById(id);
 const itens = [];
 const juntas = matchMedia('(pointer:coarse)').matches ? 1 : 2; // celular tem menos memória
@@ -134,7 +132,7 @@ function atualizar() {
   $('resultado').hidden = !t;
   $('status').textContent = !fim ? `Fazendo ${ok + erro} de ${t}` : `${ok} ${ok === 1 ? 'foto pronta' : 'fotos prontas'}` + (erro ? `, ${erro} com erro` : '');
   $('progresso').max = t || 1; $('progresso').value = ok + erro;
-  for (const id of ['zip', 'soltas', 'galeria']) $(id).disabled = !fim || !ok || ocupado;
+  for (const id of ['soltas', 'galeria']) $(id).disabled = !fim || !ok || ocupado;
   const ios = ehIos(), toque = matchMedia('(pointer:coarse)').matches;
   $('galeria').hidden = !(toque && ok && (ios || ok <= 10) && navigator.canShare?.({ files: [new File(['a'], 'a.jpg', { type: 'image/jpeg' })] }));
 }
@@ -148,15 +146,16 @@ async function comTrava(botaoId, texto, acao) {
   ocupado = true; b.textContent = texto; atualizar();
   try { await acao(); } catch (e) { if (e.name !== 'AbortError') $('status').textContent = 'Não deu certo. Tente de novo.'; }
   ocupado = false; b.textContent = antes;
-  for (const id of ['zip', 'soltas', 'galeria']) $(id).disabled = !prontas().length;
+  for (const id of ['soltas', 'galeria']) $(id).disabled = !prontas().length;
 }
-$('zip').onclick = () => comTrava('zip', 'Preparando…', async () => {
-  const p = prontas();
-  if (p.length === 1) return salvar(p[0].blob, p[0].nome);
-  salvar(await criarZip(p), 'fotos-quadradas.zip');
-});
+// Cada foto desce como um arquivo separado. A pausa evita que o navegador pule alguma.
 $('soltas').onclick = () => comTrava('soltas', 'Baixando…', async () => {
-  for (const i of prontas()) { salvar(i.blob, i.nome); await new Promise(r => setTimeout(r, 400)); }
+  const p = prontas();
+  for (const [n, i] of p.entries()) {
+    $('soltas').textContent = `Baixando ${n + 1} de ${p.length}`;
+    salvar(i.blob, i.nome);
+    await new Promise(r => setTimeout(r, 400));
+  }
 });
 $('galeria').onclick = () => comTrava('galeria', 'Abrindo…', () =>
   navigator.share({ files: prontas().map(i => new File([i.blob], i.nome, { type: 'image/jpeg' })) }));

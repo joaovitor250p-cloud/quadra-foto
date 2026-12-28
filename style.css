@@ -52,3 +52,4 @@ dialog::backdrop{background:#0c1f5cd9}
 }
 @media(max-width:480px){.tres{grid-template-columns:minmax(0,1fr)}figure{display:grid;grid-template-columns:42% 1fr;gap:14px;align-items:center}figcaption{margin:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.aviso{margin:-10px 0 22px;font-size:15px}
